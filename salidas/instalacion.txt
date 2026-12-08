@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/mnt/data/E03_U3_Archivos_estudiante/src/verificar_instalacion.py", line 8, in <module>
+    with sesion_mapdl(run) as mapdl:
+         ~~~~~~~~~~~~^^^^^
+  File "/usr/lib/python3.13/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/mnt/data/E03_U3_Archivos_estudiante/src/sesion.py", line 10, in sesion_mapdl
+    from ansys.mapdl.core import launch_mapdl
+ModuleNotFoundError: No module named 'ansys'

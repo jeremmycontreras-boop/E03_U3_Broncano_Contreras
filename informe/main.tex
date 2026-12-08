@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,siunitx,url}
+% Adaptación de la plantilla de informe U1: se conserva preámbulo, A4, 11 pt y margen 2.4 cm.
+% Límite de la entrega: 3 páginas, incluidos título, figuras, bibliografía y declaración.
+\title{Hito 3: modelo automatizado y verificable}
+\author{Luis Broncano \and Jeremmy Contreras}
+\date{}
+\begin{document}
+\maketitle
+\section{Problema y objetivo}
+Se estudia una viga bicapa simplemente apoyada de 5000 mm de longitud y 200 mm de ancho. La madera inferior tiene 300 mm de altura, $E_m=10000$ MPa y $\nu_m=0.30$; el hormigón superior tiene 100 mm, $E_c=30000$ MPa y $\nu_c=0.20$. Se aplica $q=8$ N/mm hacia abajo. Se supone elasticidad lineal, pequeñas deformaciones, unión perfecta, madera isótropa efectiva y ausencia de peso propio.
+\section{Método}
+Se utiliza PLANE182 con KEYOPT(1)=2 y KEYOPT(3)=3, espesor 200 mm y nodos compartidos. En A se restringen UX y UY; en B solo UY. La carga nodal es $-q\Delta x$, con mitad en los extremos. ET, KEYOPT, R y MP corresponden a los métodos et, keyopt, r y mp; D y F a d y f; y *GET a get\_value. Se recupera SX seleccionando elementos de cada material por separado.
+La referencia independiente utiliza
+\[\bar y=\frac{\sum E_i A_i y_i}{\sum E_i A_i},\quad D=\sum E_i[I_i+A_i(y_i-\bar y)^2].\]
+\[u_y=-\frac{5qL^4}{384D},\quad \sigma_{xx}=-\frac{E_i qL^2(y-\bar y)}{8D}.\]
+\section{Resultados y verificación}
+La referencia da $\bar y=250$ mm y $D=1.70\times10^{13}$ N mm$^2$. Se consultan $u_y$ en $(2500,0)$ y $\sigma_{xx}$ en $(2500,150)$ y $(2500,350)$, en mm. Las cinco pruebas geométricas pasaron en el equipo local. APDL y PyMAPDL coinciden en las cinco salidas de M1 (error registrado 0\%, tolerancia 0.01\%). Para valores de referencia de magnitud menor o igual a $10^{-9}$ se usa tolerancia absoluta numérica de 0.01 en la unidad correspondiente para equivalencia.
+\begin{center}
+\begin{tabular}{lrrrrr}\toprule
+Caso & $u_y$ (mm)& $R_A$ (kN)& $R_B$ (kN)& $\sigma_m$ (MPa)& $\sigma_c$ (MPa)\\\midrule
+Analítico & -3.8297 &20&20&1.4706&-4.4118\\
+APDL M1 &-3.9308&20&20&1.4639&-4.4013\\
+M1 &-3.9308&20&20&1.4639&-4.4013\\
+M2 &-3.9485&20&20&1.4655&-4.4060\\
+M3 &-3.9642&20&20&1.4659&-4.4071\\\bottomrule
+\end{tabular}
+\end{center}
+El desequilibrio $e_R=100|R_A+R_B-qL|/|qL|$ es inferior a $6\times10^{-8}$\% en las tres mallas y los nueve casos, cumpliendo 0.1\%. Las reacciones de la tabla se redondean. En M2 las discrepancias respecto a Euler--Bernoulli son 3.104\% en flecha, 0.346\% en madera y 0.132\% en hormigón. No se impone a estas diferencias el umbral de convergencia.
+\newpage
+\section{Discretización y sensibilidad}
+\begin{center}
+\begin{tabular}{lrrrl}\toprule
+Cambio & $|u_y|$ & $\sigma_m$ & $\sigma_c$ & Estado\\\midrule
+M1--M2 &0.449\%&0.107\%&0.105\%&Cumple\\
+M2--M3 &0.394\%&0.027\%&0.026\%&Cumple\\
+Límite &2\%&5\%&5\%&\\\bottomrule
+\end{tabular}
+\end{center}
+Se calcula $c_Q=100|Q_{fina}-Q_{previa}|/|Q_{fina}|$. Se elige M2 (1280 elementos) frente a M3 (5120), con 75\% menos elementos y cambios inferiores a los límites docentes. M1 tiene 320 elementos. Los umbrales no son criterios normativos de seguridad.
+\begin{center}
+\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{figures/convergencia.pdf}\par Figura 1. Convergencia de las tres variables regulares.
+
+\includegraphics[width=\linewidth,height=6cm,keepaspectratio]{figures/sensibilidad.pdf}\par Figura 2. Sensibilidad a la carga y al módulo del hormigón.
+\end{center}
+Los nueve casos en M2 finalizaron correctamente. P22 reproduce M2. A $E_c$ fijo, aumentar $q$ de 8 a 9.6 N/mm incrementa las magnitudes de flecha, tensiones y reacciones en 20\%. A $q=8$ N/mm, aumentar $E_c$ de 24000 a 36000 MPa reduce la flecha de 4.3020 a 3.6971 mm (14.06\%) y aumenta aproximadamente 5\% ambas magnitudes de tensión regular. Las reacciones permanecen en 20 kN por apoyo. El cambio de rigidez y eje neutro redistribuye las tensiones; la malla permanece fija.
+\newpage
+\section{Conclusión y límites}
+La equivalencia de interfaces, el equilibrio y la comparación entre mallas verifican el procedimiento para las variables consultadas. La flecha aumenta al refinar y su diferencia respecto a Euler--Bernoulli persiste (3.512\% en M3); el cortante y la idealización de apoyos puntuales pueden contribuir. Una comparación con una teoría que incluya cortante y un estudio adicional de refinamiento y condiciones de apoyo permitirían separar esos efectos. La madera isótropa efectiva, la unión perfecta y la elasticidad lineal no representan fisuración, deslizamiento ni anisotropía real. El barrido es sensibilidad física, no validación. Para validar se propone medir la flecha central mediante un transductor bajo carga distribuida conocida en una viga real; no se realizó ese ensayo.
+\section{Reproducibilidad y declaración de IA}
+El flujo restablece el modelo con \texttt{clear}, lee entradas CSV/JSON, genera conectividad conforme, resuelve y registra estado y salidas por caso. Se conservan registros del motor y versiones: Python 3.12.10, PyMAPDL 0.74.1 y MAPDL 25.2 Student. El postproceso genera tablas y figuras desde las salidas. Los comandos se basan en el material docente y las referencias técnicas \cite{plane182,pymapdl,get}.
+
+Se utilizó ChatGPT para implementar los bloques mecánicos, referencia, postproceso y redacción. El equipo ejecutó las pruebas y simulaciones en ANSYS; se contrastaron los CSV, la equivalencia, el equilibrio y la convergencia. El primer inicio falló al recuperar el directorio; trasladar el proyecto a una ruta corta permitió ejecutar sin cambiar el modelo. La geometría y lanzadores proceden del material docente. No se elaboró la defensa individual con IA.
+\bibliographystyle{plain}
+\bibliography{referencias}
+\end{document}
